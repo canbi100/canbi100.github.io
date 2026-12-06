@@ -675,6 +675,12 @@
     line-height: 1.6;
     word-break: break-all;
   }
+  .gb-error p { margin: 0 0 10px; }
+  .gb-retry {
+    padding: 8px 16px; border-radius: 999px; border: 1px solid var(--accent);
+    background: transparent; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .gb-retry:hover { background: var(--accent); color: #fff; }
   .gb-empty {
     color: var(--muted);
     font-size: 15px;
@@ -1251,7 +1257,16 @@
         })
         .catch(function () {
           lastItems = null;
-          listEl.innerHTML = '<p class="gb-empty">' + T('목록을 불러오지 못했어요.', 'Couldn\'t load the messages.') + '</p>';
+          listEl.innerHTML =
+            '<div class="gb-empty gb-error">' +
+              '<p>' + T('지금은 방명록 서버에 연결하지 못했어요 😿', 'We couldn\'t reach the guestbook right now 😿') + '<br>' +
+              '<small>' + T('잠시 후 다시 시도해 주세요. 계속 안 되면 아래 이메일로 남겨 주세요.', 'Please try again in a moment. If it keeps failing, send me an email below.') + '</small></p>' +
+              '<button type="button" class="gb-retry">' + T('다시 불러오기', 'Try again') + '</button>' +
+            '</div>';
+          listEl.querySelector('.gb-retry').addEventListener('click', function () {
+            listEl.innerHTML = '<p class="gb-empty">' + T('불러오는 중…', 'Loading…') + '</p>';
+            loadList();
+          });
         });
     }
 
