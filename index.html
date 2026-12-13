@@ -681,6 +681,7 @@
     background: transparent; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer;
   }
   .gb-retry:hover { background: var(--accent); color: #fff; }
+  a.gb-retry { display: inline-block; text-decoration: none; }
   .gb-empty {
     color: var(--muted);
     font-size: 15px;
@@ -1194,6 +1195,18 @@
 
     var API = '/api/guestbook';
 
+    /* ── GitHub Pages 주소에는 서버 함수가 없어서 방명록이 작동하지 않음 → Netlify 주소로 안내 ── */
+    var NETLIFY_URL = 'https://lucky-dieffenbachia-ba8e73.netlify.app/#guestbook';
+    var ON_PAGES = /\.github\.io$/i.test(location.hostname);
+    function renderMoved() {
+      listEl.innerHTML =
+        '<div class="gb-empty gb-error gb-moved">' +
+          '<p>' + T('방명록은 이 주소에서는 작동하지 않아요 🐾', 'The guestbook doesn\'t work on this address 🐾') + '<br>' +
+          '<small>' + T('아래 버튼을 누르면 방명록이 작동하는 주소로 이동해요. 글 목록 보기와 남기기 모두 거기서 할 수 있어요.', 'Tap the button below to open the address where you can read and write messages.') + '</small></p>' +
+          '<a class="gb-retry" href="' + NETLIFY_URL + '">' + T('방명록 쓰러 가기', 'Go to the guestbook') + '</a>' +
+        '</div>';
+    }
+
     var nickEl   = document.getElementById('gb-nick');
     var msgEl    = document.getElementById('gb-msg');
     var submitEl = document.getElementById('gb-submit');
@@ -1341,6 +1354,7 @@
 
     /* ── 언어 바꾸면: 목록 다시 그리고, 상태 메시지는 지우기 ── */
     document.addEventListener('langchange', function () {
+      if (ON_PAGES) { renderMoved(); return; }
       if (lastItems) renderList(lastItems);
       else if (listEl.querySelector('.gb-empty') && !listEl.querySelector('[data-i18n]')) loadList();
       setStatus('', '');
@@ -1355,7 +1369,12 @@
     });
 
     /* ── 초기 목록 로드 ── */
-    loadList();
+    if (ON_PAGES) {
+      renderMoved();
+      nickEl.disabled = true; msgEl.disabled = true; submitEl.disabled = true;
+    } else {
+      loadList();
+    }
   })();
 </script>
 
